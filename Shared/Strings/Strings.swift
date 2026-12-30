@@ -1528,6 +1528,10 @@ internal enum L10n {
   internal static let recap = L10n.tr("Localizable", "recap", fallback: "Recap")
   /// Recently added
   internal static let recentlyAdded = L10n.tr("Localizable", "recentlyAdded", fallback: "Recently added")
+  /// Recently Added Episodes
+  internal static let recentlyAddedEpisodes = L10n.tr("Localizable", "recentlyAddedEpisodes", fallback: "Recently Added Episodes")
+  /// Recently Added Movies
+  internal static let recentlyAddedMovies = L10n.tr("Localizable", "recentlyAddedMovies", fallback: "Recently Added Movies")
   /// Recently played
   internal static let recentlyPlayed = L10n.tr("Localizable", "recentlyPlayed", fallback: "Recently played")
   /// Recommended

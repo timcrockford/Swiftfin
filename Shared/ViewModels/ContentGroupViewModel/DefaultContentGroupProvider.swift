@@ -82,14 +82,23 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
             )
             #else
             PosterGroup(
-                library: ItemLibrary(
-                    parent: BaseItemDto(name: L10n.recentlyAdded.localizedCapitalized),
-                    filters: .init(
-                        itemTypes: [.movie, .series],
-                        sortBy: [.dateCreated],
-                        sortOrder: [.descending]
-                    )
+                id: "recently-added-movies",
+                library: CombinedLatestLibrary(
+                    itemType: .movie,
+                    title: L10n.recentlyAddedMovies,
+                    id: "recently-added-movies",
+                    parentIDs: userViews.filter { $0.collectionType == .movies }.compactMap(\.id)
                 )
+            )
+            PosterGroup(
+                id: "recently-added-episodes",
+                library: CombinedLatestLibrary(
+                    itemType: .episode,
+                    title: L10n.recentlyAddedEpisodes,
+                    id: "recently-added-episodes",
+                    parentIDs: userViews.filter { $0.collectionType == .tvshows }.compactMap(\.id)
+                ),
+                posterDisplayType: .landscape
             )
             #endif
         }
@@ -115,7 +124,13 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
             posterSize: .small
         )
 
-        userViews
+        #if os(iOS)
+        let remainingViews = userViews.filter { $0.collectionType != .movies && $0.collectionType != .tvshows }
+        #else
+        let remainingViews = userViews
+        #endif
+
+        remainingViews
             .map(LatestInLibrary.init)
             .map {
                 PosterGroup(
