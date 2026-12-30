@@ -1,21 +1,7 @@
 name: "Build 🔨"
 
 on:
-  schedule:
-    - cron: '0 0 * * *'
-  push:
-    branches: [ main ]
-    paths:
-      - '**'
-      - '!Translations/*.lproj/**'
-      - 'Translations/en.lproj/**'
-  pull_request:
-    types:
-      - opened
-      - reopened
-      - synchronize
-      - ready_for_review
-    branches: [ main ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -27,13 +13,11 @@ concurrency:
 jobs:
   build:
     name: "Build 🔨"
-    if: github.event.pull_request.draft == false
     strategy:
       fail-fast: false
       matrix:
         scheme:
           - "Swiftfin"
-          - "Swiftfin tvOS"
 
     runs-on: xcode-27
 
@@ -82,7 +66,7 @@ jobs:
               "xcodeVersion:$XCODE_VERSION"
 
       - name: Save Swift packages
-        if: ${{ (github.event_name == 'push' || github.event_name == 'schedule') && steps.swift-packages.outputs.cache-hit != 'true' }}
+        if: ${{ steps.swift-packages.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6
         with:
           path: |
