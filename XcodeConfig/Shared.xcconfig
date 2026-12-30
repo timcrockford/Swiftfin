@@ -9,4 +9,8 @@
 DEVELOPMENT_TEAM = 
 PRODUCT_BUNDLE_IDENTIFIER = org.jellyfin.swiftfin
 
+// Local builds may override these without changing the tracked project.
+SWIFTFIN_DISPLAY_NAME = $(PRODUCT_NAME)
+SWIFTFIN_CODE_SIGN_ENTITLEMENTS = Swiftfin/Resources/Swiftfin.entitlements
+
 #include? "DevelopmentTeam.xcconfig"
