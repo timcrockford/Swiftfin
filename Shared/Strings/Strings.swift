@@ -2218,7 +2218,8 @@ internal enum L10n {
 
 extension L10n {
   private static func tr(_ table: String, _ key: String, _ args: CVarArg..., fallback value: String) -> String {
-    let format = BundleToken.bundle.localizedString(forKey: key, value: value, table: table)
+    let localized = BundleToken.bundle.localizedString(forKey: key, value: value, table: table)
+    let format = localized.isEmpty ? value : localized
     return String(format: format, locale: Locale.current, arguments: args)
   }
 }
