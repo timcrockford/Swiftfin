@@ -40,17 +40,17 @@ struct PosterHStack<
 
     #if os(iOS)
     /// Use a single label height for all cards in a row. Avoid extra space in
-    /// movie-only and other non-episode rows.
+    /// rows without episodes or seasons.
     @MainActor
-    private func containsEpisode(_ poster: any Poster) -> Bool {
+    private func needsParentSeriesName(_ poster: any Poster) -> Bool {
         if let entry = poster as? ItemEntry {
-            return entry.value?.type == .episode
+            return entry.value?.type == .episode || entry.value?.type == .season
         }
         if let item = poster as? BaseItemDto {
-            return item.type == .episode
+            return item.type == .episode || item.type == .season
         }
         if let erased = poster as? AnyPoster {
-            return containsEpisode(erased._poster)
+            return needsParentSeriesName(erased._poster)
         }
         return false
     }
@@ -59,7 +59,7 @@ struct PosterHStack<
     @ContentBuilder
     var body: some View {
         #if os(iOS)
-        let reserveEpisodeSeriesNameRow = elements.contains { containsEpisode($0) }
+        let reserveSeriesNameRow = elements.contains { needsParentSeriesName($0) }
         #endif
         CollectionHStack(
             uniqueElements: elements,
@@ -73,7 +73,7 @@ struct PosterHStack<
                 action(item, namespace)
             }
             #if os(iOS)
-            .environment(\.reservesEpisodeSeriesNameRow, reserveEpisodeSeriesNameRow)
+            .environment(\.reservesSeriesNameRow, reserveSeriesNameRow)
             #endif
         }
         .clipsToBounds(false)

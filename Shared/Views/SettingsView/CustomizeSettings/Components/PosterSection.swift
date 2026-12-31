@@ -170,7 +170,11 @@ extension CustomizeSettingsView {
                     #endif
                     Toggle(L10n.useSeriesThumb, isOn: $posterConfiguration.useSeriesLandscapeBackdrop)
                 } header: {
+                    #if os(iOS)
+                    Text(L10n.tvShowsCapitalized)
+                    #else
                     Text(L10n.episode)
+                    #endif
                 }
             } image: {
                 HStack(alignment: .bottom, spacing: 24) {

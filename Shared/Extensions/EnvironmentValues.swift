@@ -34,7 +34,7 @@ extension EnvironmentValues {
 
     /// Mixed poster collections must reserve the same label height for every card.
     @Entry
-    var reservesEpisodeSeriesNameRow: Bool = true
+    var reservesSeriesNameRow: Bool = true
 
     @Entry
     var theme: AppTheme.Value = .init()

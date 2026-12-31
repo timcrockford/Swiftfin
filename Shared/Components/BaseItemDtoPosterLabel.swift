@@ -15,8 +15,8 @@ struct BaseItemDtoPosterLabel: View {
     private var posterConfiguration
     @Environment(\.posterDisplayType)
     private var posterDisplayType
-    @Environment(\.reservesEpisodeSeriesNameRow)
-    private var reservesEpisodeSeriesNameRow
+    @Environment(\.reservesSeriesNameRow)
+    private var reservesSeriesNameRow
 
     @SharedBaseItem
     var item: BaseItemDto
@@ -37,23 +37,30 @@ struct BaseItemDtoPosterLabel: View {
         // mixed collections, even when an individual card has no third label.
         posterConfiguration.showEpisodeSeriesName &&
             posterConfiguration.isTitlePresented &&
-            reservesEpisodeSeriesNameRow
+            reservesSeriesNameRow
         #else
         false
         #endif
     }
 
-    private var episodeSeriesName: String? {
+    private var showSeriesName: Bool {
         #if os(iOS)
-        guard posterConfiguration.showEpisodeSeriesName,
-              isTitlePresented,
-              item.type == .episode,
+        posterConfiguration.showEpisodeSeriesName && isTitlePresented
+        #else
+        false
+        #endif
+    }
+
+    private var parentSeriesName: String? {
+        guard showSeriesName,
+              item.type == .episode || item.type == .season,
               let name = item.seriesName,
               !name.isEmpty else { return nil }
         return name
-        #else
-        return nil
-        #endif
+    }
+
+    private var emphasizesSeriesTitle: Bool {
+        showSeriesName && item.type == .series
     }
 
     private var episodeLocator: EpisodeLocator? {
@@ -148,8 +155,8 @@ struct BaseItemDtoPosterLabel: View {
         } content: {
             if isTitlePresented || hasSubtitle {
                 VStack(alignment: .leading, spacing: 2) {
-                    if let episodeSeriesName {
-                        Text(episodeSeriesName)
+                    if let parentSeriesName {
+                        Text(parentSeriesName)
                             .font(.footnote)
                             .fontWeight(.semibold)
                             .lineLimit(1)
@@ -158,6 +165,7 @@ struct BaseItemDtoPosterLabel: View {
                     if isTitlePresented {
                         item.displayText
                             .font(.footnote)
+                            .fontWeight(emphasizesSeriesTitle ? .semibold : nil)
                             .multilineTextAlignment(.leading)
                             .lineLimit(hasSubtitle ? 1 : 2, reservesSpace: true)
                     }
