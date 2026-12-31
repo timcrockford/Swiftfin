@@ -216,7 +216,6 @@ extension Defaults.Keys {
                 UserKey("showRecentlyAdded", default: true)
             }
 
-            #if os(iOS)
             static var customizeRecentlyAdded: Key<Bool> {
                 UserKey("homeCustomizeRecentlyAdded", default: false)
             }
@@ -252,7 +251,6 @@ extension Defaults.Keys {
             static var recentlyAddedShowLatestLibraries: Key<Bool> {
                 UserKey("homeRecentlyAddedShowLatestLibraries", default: false)
             }
-            #endif
 
             static var resumeNextUp: Key<Bool> {
                 UserKey("homeResumeNextUp", default: false)

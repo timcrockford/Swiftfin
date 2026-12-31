@@ -23,7 +23,6 @@ extension CustomizeSettingsView {
         @Default(.Customization.Home.resumeNextUp)
         private var resumeNextUp
 
-        #if os(iOS)
         @Router
         private var router
 
@@ -45,7 +44,6 @@ extension CustomizeSettingsView {
         private var recentlyAddedItemLimit
         @Default(.Customization.Home.recentlyAddedShowLatestLibraries)
         private var recentlyAddedShowLatestLibraries
-        #endif
 
         @ContentBuilder
         var body: some View {
@@ -89,7 +87,6 @@ extension CustomizeSettingsView {
                 }
             }
 
-            #if os(iOS)
             Section(L10n.recentlyAdded.localizedCapitalized) {
                 Toggle(L10n.recentlyAddedCustomize, isOn: $customizeRecentlyAdded)
 
@@ -126,43 +123,51 @@ extension CustomizeSettingsView {
                     Toggle(L10n.recentlyAddedShowLatestLibraries, isOn: $recentlyAddedShowLatestLibraries)
                 }
             }
-            #endif
         }
     }
 
-    #if os(iOS)
     struct RecentlyAddedGroupingSettings: View {
 
         @Default(.Customization.Home.recentlyAddedGrouping)
         private var recentlyAddedGrouping
 
         @ContentBuilder
-        var body: some View {
-            Form {
-                Section {
-                    ForEach(RecentlyAddedGrouping.allCases, id: \.self) { grouping in
-                        Button {
-                            recentlyAddedGrouping = grouping
-                        } label: {
-                            HStack {
-                                Text(grouping.title)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
+        private var choices: some View {
+            Section {
+                ForEach(RecentlyAddedGrouping.allCases, id: \.self) { grouping in
+                    Button {
+                        recentlyAddedGrouping = grouping
+                    } label: {
+                        HStack {
+                            Text(grouping.title)
+                                .frame(maxWidth: .infinity, alignment: .leading)
 
-                                if recentlyAddedGrouping == grouping {
-                                    Image(systemName: "checkmark")
-                                        .foregroundStyle(Color.accentColor)
-                                        .accessibilityHidden(true)
-                                }
+                            if recentlyAddedGrouping == grouping {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(Color.accentColor)
+                                    .accessibilityHidden(true)
                             }
                         }
-                        .foregroundStyle(.primary)
-                        .accessibilityAddTraits(recentlyAddedGrouping == grouping ? .isSelected : [])
                     }
+                    .foregroundStyle(.primary)
+                    .accessibilityAddTraits(recentlyAddedGrouping == grouping ? .isSelected : [])
                 }
+            }
+        }
+
+        @ContentBuilder
+        var body: some View {
+            #if os(tvOS)
+            Form(L10n.recentlyAddedTVGrouping, systemImage: "tv") {
+                choices
+            }
+            #else
+            Form {
+                choices
             }
             .navigationTitle(L10n.recentlyAddedTVGrouping)
             .toolbarTitleDisplayMode(.inline)
+            #endif
         }
     }
-    #endif
 }

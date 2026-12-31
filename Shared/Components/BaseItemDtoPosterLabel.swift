@@ -32,23 +32,15 @@ struct BaseItemDtoPosterLabel: View {
     }
 
     private var reservesThirdLabelLine: Bool {
-        #if os(iOS)
         // Reserve the same height for series, season and episode cards in
         // mixed collections, even when an individual card has no third label.
         posterConfiguration.showEpisodeSeriesName &&
             posterConfiguration.isTitlePresented &&
             (reservesSeriesNameRow ?? true)
-        #else
-        false
-        #endif
     }
 
     private var showSeriesName: Bool {
-        #if os(iOS)
         posterConfiguration.showEpisodeSeriesName && isTitlePresented
-        #else
-        false
-        #endif
     }
 
     private var parentSeriesName: String? {

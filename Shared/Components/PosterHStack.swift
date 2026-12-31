@@ -38,7 +38,6 @@ struct PosterHStack<
         #endif
     }
 
-    #if os(iOS)
     /// Use a single label height for all cards in a row. Avoid extra space in
     /// rows without episodes or seasons.
     @MainActor
@@ -54,13 +53,10 @@ struct PosterHStack<
         }
         return false
     }
-    #endif
 
     @ContentBuilder
     var body: some View {
-        #if os(iOS)
         let reserveSeriesNameRow = elements.contains { needsParentSeriesName($0) }
-        #endif
         CollectionHStack(
             uniqueElements: elements,
             layout: layout
@@ -72,9 +68,7 @@ struct PosterHStack<
             ) { namespace in
                 action(item, namespace)
             }
-            #if os(iOS)
             .environment(\.reservesSeriesNameRow, .some(reserveSeriesNameRow))
-            #endif
         }
         .clipsToBounds(false)
         .insets(horizontal: viewLayout.edgePadding)

@@ -29,7 +29,6 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
             .map { ContentGroupRefreshRequest() }
             .eraseToAnyPublisher() ?? Combine.Empty().eraseToAnyPublisher()
 
-        #if os(iOS)
         let settingChanges = Defaults.publisher(
             keys: [
                 .Customization.Home.showRecentlyAdded,
@@ -50,9 +49,6 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
         .receive(on: RunLoop.main)
 
         return libraryChanges.merge(with: settingChanges).eraseToAnyPublisher()
-        #else
-        return libraryChanges
-        #endif
     }
 
     func makeGroups(environment: Empty) async throws -> [any ContentGroup] {
@@ -101,15 +97,15 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
         )
 
         if Defaults[.Customization.Home.showRecentlyAdded] {
-            #if os(tvOS)
-            CinematicRecentlyAddedContentGroup(
-                viewModel: cinematicSelectionContentGroup.viewModel
-            )
-            #else
             if Defaults[.Customization.Home.customizeRecentlyAdded] {
                 customRecentlyAddedGroups(userViews: userViews)
             } else {
-                // The existing Swiftfin Home layout remains the default.
+                // The existing platform-specific Home layout remains the default.
+                #if os(tvOS)
+                CinematicRecentlyAddedContentGroup(
+                    viewModel: cinematicSelectionContentGroup.viewModel
+                )
+                #else
                 PosterGroup(
                     library: ItemLibrary(
                         parent: BaseItemDto(name: L10n.recentlyAdded.localizedCapitalized),
@@ -120,8 +116,8 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
                         )
                     )
                 )
+                #endif
             }
-            #endif
         }
 
         if Defaults[.Customization.Home.showRecentlyPlayed] {
@@ -145,13 +141,9 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
             posterSize: .small
         )
 
-        #if os(iOS)
         let showLatest = !Defaults[.Customization.Home.customizeRecentlyAdded] ||
             Defaults[.Customization.Home.recentlyAddedShowLatestLibraries]
         let remainingViews = showLatest ? userViews : []
-        #else
-        let remainingViews = userViews
-        #endif
 
         remainingViews
             .map(LatestInLibrary.init)
@@ -163,7 +155,6 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
             }
     }
 
-    #if os(iOS)
     private func customRecentlyAddedGroups(userViews: [BaseItemDto]) -> [any ContentGroup] {
         let grouping = Defaults[.Customization.Home.recentlyAddedGrouping]
         let hideWatched = Defaults[.Customization.Home.recentlyAddedHideWatched]
@@ -249,5 +240,4 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
             ? tvGroups + movieGroups
             : movieGroups + tvGroups
     }
-    #endif
 }

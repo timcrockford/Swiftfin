@@ -36,7 +36,6 @@ struct RecentlyAddedLibrary: BaseItemKindLibrary {
     }
 }
 
-#if os(iOS)
 enum RecentlyAddedGrouping: String, CaseIterable, RawValueStorable {
     case episode
     case season
@@ -208,4 +207,3 @@ struct CombinedLatestLibrary: BaseItemKindLibrary {
         return candidates
     }
 }
-#endif
