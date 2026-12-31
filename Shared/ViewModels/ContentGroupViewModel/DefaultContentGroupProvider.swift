@@ -33,6 +33,9 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
             keys: [
                 .Customization.Home.showRecentlyAdded,
                 .Customization.Home.showRecentlyPlayed,
+                .Customization.Home.nextUpStartingPoint,
+                .Customization.Home.resumeNextUp,
+                .Customization.Home.maxNextUp,
                 .Customization.Home.customizeRecentlyAdded,
                 .Customization.Home.splitRecentlyAddedByMediaType,
                 .Customization.Home.splitRecentlyAddedTVByLibrary,

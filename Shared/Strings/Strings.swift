@@ -1192,6 +1192,16 @@ internal enum L10n {
   internal static let nextUpDaysDescription = L10n.tr("Localizable", "nextUpDaysDescription", fallback: "Set the maximum amount of days a show should stay in the \'Next Up\' list without watching it.")
   /// Rewatching in Next Up
   internal static let nextUpRewatch = L10n.tr("Localizable", "nextUpRewatch", fallback: "Rewatching in Next Up")
+  /// Next Up starting point
+  internal static let nextUpStartingPoint = L10n.tr("Localizable", "nextUpStartingPoint", fallback: "Next Up starting point")
+  /// Jellyfin default
+  internal static let nextUpStartingPointDefault = L10n.tr("Localizable", "nextUpStartingPointDefault", fallback: "Jellyfin default")
+  /// Choose where Next Up starts for each show. Custom modes use your watched and partially watched episodes, skip previously watched episodes and keep in-progress episodes in Continue Watching. Rewatching is available with the Jellyfin default.
+  internal static let nextUpStartingPointDescription = L10n.tr("Localizable", "nextUpStartingPointDescription", fallback: "Choose where Next Up starts for each show. Custom modes use your watched and partially watched episodes, skip previously watched episodes and keep in-progress episodes in Continue Watching. Rewatching is available with the Jellyfin default.")
+  /// Earliest watched episode
+  internal static let nextUpStartingPointEpisode = L10n.tr("Localizable", "nextUpStartingPointEpisode", fallback: "Earliest watched episode")
+  /// Earliest watched season
+  internal static let nextUpStartingPointSeason = L10n.tr("Localizable", "nextUpStartingPointSeason", fallback: "Earliest watched season")
   /// No
   internal static let no = L10n.tr("Localizable", "no", fallback: "No")
   /// No activity

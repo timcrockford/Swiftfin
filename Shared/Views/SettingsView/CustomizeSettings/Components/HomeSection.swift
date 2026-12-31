@@ -22,6 +22,8 @@ extension CustomizeSettingsView {
         private var maxNextUp
         @Default(.Customization.Home.resumeNextUp)
         private var resumeNextUp
+        @Default(.Customization.Home.nextUpStartingPoint)
+        private var nextUpStartingPoint
 
         @Router
         private var router
@@ -50,7 +52,21 @@ extension CustomizeSettingsView {
             Section(L10n.home) {
                 Toggle(L10n.recentlyAdded, isOn: $showRecentlyAdded)
                 Toggle(L10n.recentlyPlayed, isOn: $showRecentlyPlayed)
+                ChevronButton {
+                    router.route(to: .nextUpStartingPointSettings)
+                } label: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(L10n.nextUpStartingPoint)
+
+                        Text(nextUpStartingPoint.title)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+
                 Toggle(L10n.nextUpRewatch, isOn: $resumeNextUp)
+                    .disabled(nextUpStartingPoint != .serverDefault)
 
                 StateAdapter(initialValue: false) { isNextUpDaysPresented in
                     ChevronButton {
@@ -166,6 +182,53 @@ extension CustomizeSettingsView {
                 choices
             }
             .navigationTitle(L10n.recentlyAddedTVGrouping)
+            .toolbarTitleDisplayMode(.inline)
+            #endif
+        }
+    }
+
+    struct NextUpStartingPointSettings: View {
+
+        @Default(.Customization.Home.nextUpStartingPoint)
+        private var nextUpStartingPoint
+
+        @ContentBuilder
+        private var choices: some View {
+            Section {
+                ForEach(NextUpStartingPoint.allCases, id: \.self) { startingPoint in
+                    Button {
+                        nextUpStartingPoint = startingPoint
+                    } label: {
+                        HStack {
+                            Text(startingPoint.title)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                            if nextUpStartingPoint == startingPoint {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(Color.accentColor)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                    }
+                    .foregroundStyle(.primary)
+                    .accessibilityAddTraits(nextUpStartingPoint == startingPoint ? .isSelected : [])
+                }
+            } footer: {
+                Text(L10n.nextUpStartingPointDescription)
+            }
+        }
+
+        @ContentBuilder
+        var body: some View {
+            #if os(tvOS)
+            Form(L10n.nextUpStartingPoint, systemImage: "tv") {
+                choices
+            }
+            #else
+            Form {
+                choices
+            }
+            .navigationTitle(L10n.nextUpStartingPoint)
             .toolbarTitleDisplayMode(.inline)
             #endif
         }

@@ -252,6 +252,10 @@ extension Defaults.Keys {
                 UserKey("homeRecentlyAddedShowLatestLibraries", default: false)
             }
 
+            static var nextUpStartingPoint: Key<NextUpStartingPoint> {
+                UserKey("homeNextUpStartingPoint", default: .serverDefault)
+            }
+
             static var resumeNextUp: Key<Bool> {
                 UserKey("homeResumeNextUp", default: false)
             }

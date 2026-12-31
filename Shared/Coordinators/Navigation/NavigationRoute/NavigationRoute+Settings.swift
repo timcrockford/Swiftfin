@@ -201,6 +201,12 @@ extension NavigationRoute {
         }
     }
 
+    static var nextUpStartingPointSettings: NavigationRoute {
+        NavigationRoute(id: "nextUpStartingPointSettings") {
+            CustomizeSettingsView.NextUpStartingPointSettings()
+        }
+    }
+
     static var recentlyAddedGroupingSettings: NavigationRoute {
         NavigationRoute(id: "recentlyAddedGroupingSettings") {
             CustomizeSettingsView.RecentlyAddedGroupingSettings()
