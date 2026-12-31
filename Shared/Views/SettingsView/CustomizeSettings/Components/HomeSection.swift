@@ -23,6 +23,25 @@ extension CustomizeSettingsView {
         @Default(.Customization.Home.resumeNextUp)
         private var resumeNextUp
 
+        #if os(iOS)
+        @Default(.Customization.Home.customizeRecentlyAdded)
+        private var customizeRecentlyAdded
+        @Default(.Customization.Home.splitRecentlyAddedByMediaType)
+        private var splitRecentlyAddedByMediaType
+        @Default(.Customization.Home.splitRecentlyAddedTVByLibrary)
+        private var splitRecentlyAddedTVByLibrary
+        @Default(.Customization.Home.splitRecentlyAddedMoviesByLibrary)
+        private var splitRecentlyAddedMoviesByLibrary
+        @Default(.Customization.Home.recentlyAddedGrouping)
+        private var recentlyAddedGrouping
+        @Default(.Customization.Home.recentlyAddedHideWatched)
+        private var recentlyAddedHideWatched
+        @Default(.Customization.Home.recentlyAddedItemLimit)
+        private var recentlyAddedItemLimit
+        @Default(.Customization.Home.recentlyAddedShowLatestLibraries)
+        private var recentlyAddedShowLatestLibraries
+        #endif
+
         @ContentBuilder
         var body: some View {
             Section(L10n.home) {
@@ -64,6 +83,36 @@ extension CustomizeSettingsView {
                     }
                 }
             }
+
+            #if os(iOS)
+            Section(L10n.recentlyAdded.localizedCapitalized) {
+                Toggle(L10n.recentlyAddedCustomize, isOn: $customizeRecentlyAdded)
+
+                if customizeRecentlyAdded {
+                    Toggle(L10n.recentlyAddedSplitMediaType, isOn: $splitRecentlyAddedByMediaType)
+                    Toggle(L10n.recentlyAddedSplitTV, isOn: $splitRecentlyAddedTVByLibrary)
+                        .disabled(!splitRecentlyAddedByMediaType)
+                    Toggle(L10n.recentlyAddedSplitMovies, isOn: $splitRecentlyAddedMoviesByLibrary)
+                        .disabled(!splitRecentlyAddedByMediaType)
+
+                    Picker(L10n.recentlyAddedTVGrouping, selection: $recentlyAddedGrouping) {
+                        ForEach(RecentlyAddedGrouping.allCases, id: \.self) { grouping in
+                            Text(grouping.title).tag(grouping)
+                        }
+                    }
+
+                    Toggle(L10n.recentlyAddedHideWatched, isOn: $recentlyAddedHideWatched)
+
+                    Picker(L10n.recentlyAddedItemLimit, selection: $recentlyAddedItemLimit) {
+                        ForEach([10, 20, 30, 50], id: \.self) { count in
+                            Text(String(count)).tag(count)
+                        }
+                    }
+
+                    Toggle(L10n.recentlyAddedShowLatestLibraries, isOn: $recentlyAddedShowLatestLibraries)
+                }
+            }
+            #endif
         }
     }
 }

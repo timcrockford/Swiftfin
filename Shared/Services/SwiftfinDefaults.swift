@@ -216,6 +216,40 @@ extension Defaults.Keys {
                 UserKey("showRecentlyAdded", default: true)
             }
 
+            #if os(iOS)
+            static var customizeRecentlyAdded: Key<Bool> {
+                UserKey("homeCustomizeRecentlyAdded", default: false)
+            }
+
+            static var splitRecentlyAddedByMediaType: Key<Bool> {
+                UserKey("homeSplitRecentlyAddedByMediaType", default: true)
+            }
+
+            static var splitRecentlyAddedTVByLibrary: Key<Bool> {
+                UserKey("homeSplitRecentlyAddedTVByLibrary", default: false)
+            }
+
+            static var splitRecentlyAddedMoviesByLibrary: Key<Bool> {
+                UserKey("homeSplitRecentlyAddedMoviesByLibrary", default: false)
+            }
+
+            static var recentlyAddedGrouping: Key<RecentlyAddedGrouping> {
+                UserKey("homeRecentlyAddedGrouping", default: .episode)
+            }
+
+            static var recentlyAddedHideWatched: Key<Bool> {
+                UserKey("homeRecentlyAddedHideWatched", default: false)
+            }
+
+            static var recentlyAddedItemLimit: Key<Int> {
+                UserKey("homeRecentlyAddedItemLimit", default: 20)
+            }
+
+            static var recentlyAddedShowLatestLibraries: Key<Bool> {
+                UserKey("homeRecentlyAddedShowLatestLibraries", default: false)
+            }
+            #endif
+
             static var resumeNextUp: Key<Bool> {
                 UserKey("homeResumeNextUp", default: false)
             }

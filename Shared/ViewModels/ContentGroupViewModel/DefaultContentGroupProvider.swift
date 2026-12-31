@@ -25,9 +25,33 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
     }
 
     var refreshRequests: AnyPublisher<ContentGroupRefreshRequest, Never> {
-        userSession?.userLibraryChanges
+        let libraryChanges: AnyPublisher<ContentGroupRefreshRequest, Never> = userSession?.userLibraryChanges
             .map { ContentGroupRefreshRequest() }
             .eraseToAnyPublisher() ?? Combine.Empty().eraseToAnyPublisher()
+
+        #if os(iOS)
+        let settingChanges = Defaults.publisher(
+            keys: [
+                .Customization.Home.showRecentlyAdded,
+                .Customization.Home.showRecentlyPlayed,
+                .Customization.Home.customizeRecentlyAdded,
+                .Customization.Home.splitRecentlyAddedByMediaType,
+                .Customization.Home.splitRecentlyAddedTVByLibrary,
+                .Customization.Home.splitRecentlyAddedMoviesByLibrary,
+                .Customization.Home.recentlyAddedGrouping,
+                .Customization.Home.recentlyAddedHideWatched,
+                .Customization.Home.recentlyAddedItemLimit,
+                .Customization.Home.recentlyAddedShowLatestLibraries,
+            ],
+            options: []
+        )
+        .map { ContentGroupRefreshRequest() }
+        .receive(on: RunLoop.main)
+
+        return libraryChanges.merge(with: settingChanges).eraseToAnyPublisher()
+        #else
+        return libraryChanges
+        #endif
     }
 
     func makeGroups(environment: Empty) async throws -> [any ContentGroup] {
@@ -81,25 +105,21 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
                 viewModel: cinematicSelectionContentGroup.viewModel
             )
             #else
-            PosterGroup(
-                id: "recently-added-movies",
-                library: CombinedLatestLibrary(
-                    itemType: .movie,
-                    title: L10n.recentlyAddedMovies,
-                    id: "recently-added-movies",
-                    parentIDs: userViews.filter { $0.collectionType == .movies }.compactMap(\.id)
+            if Defaults[.Customization.Home.customizeRecentlyAdded] {
+                customRecentlyAddedGroups(userViews: userViews)
+            } else {
+                // The existing Swiftfin Home layout remains the default.
+                PosterGroup(
+                    library: ItemLibrary(
+                        parent: BaseItemDto(name: L10n.recentlyAdded.localizedCapitalized),
+                        filters: .init(
+                            itemTypes: [.movie, .series],
+                            sortBy: [.dateCreated],
+                            sortOrder: [.descending]
+                        )
+                    )
                 )
-            )
-            PosterGroup(
-                id: "recently-added-episodes",
-                library: CombinedLatestLibrary(
-                    itemType: .episode,
-                    title: L10n.recentlyAddedEpisodes,
-                    id: "recently-added-episodes",
-                    parentIDs: userViews.filter { $0.collectionType == .tvshows }.compactMap(\.id)
-                ),
-                posterDisplayType: .landscape
-            )
+            }
             #endif
         }
 
@@ -125,7 +145,9 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
         )
 
         #if os(iOS)
-        let remainingViews = userViews.filter { $0.collectionType != .movies && $0.collectionType != .tvshows }
+        let showLatest = !Defaults[.Customization.Home.customizeRecentlyAdded] ||
+            Defaults[.Customization.Home.recentlyAddedShowLatestLibraries]
+        let remainingViews = showLatest ? userViews : []
         #else
         let remainingViews = userViews
         #endif
@@ -139,4 +161,89 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
                 )
             }
     }
+
+    #if os(iOS)
+    private func customRecentlyAddedGroups(userViews: [BaseItemDto]) -> [any ContentGroup] {
+        let grouping = Defaults[.Customization.Home.recentlyAddedGrouping]
+        let hideWatched = Defaults[.Customization.Home.recentlyAddedHideWatched]
+        let limit = min(50, max(10, Defaults[.Customization.Home.recentlyAddedItemLimit]))
+        let split = Defaults[.Customization.Home.splitRecentlyAddedByMediaType]
+        let movieViews = userViews.filter { $0.collectionType == .movies && $0.id != nil }
+        let tvViews = userViews.filter { $0.collectionType == .tvshows && $0.id != nil }
+
+        func sources(_ views: [BaseItemDto], type: BaseItemKind) -> [CombinedLatestLibrary.Source] {
+            views.compactMap { view in
+                guard let id = view.id else { return nil }
+                return .init(parentID: id, itemType: type)
+            }
+        }
+
+        func group(
+            id: String,
+            title: String,
+            sources: [CombinedLatestLibrary.Source],
+            displayType: PosterDisplayType = .portrait
+        ) -> PosterGroup<CombinedLatestLibrary> {
+            PosterGroup(
+                id: id,
+                library: CombinedLatestLibrary(
+                    title: title,
+                    id: id,
+                    sources: sources,
+                    grouping: grouping,
+                    hideWatched: hideWatched,
+                    itemLimit: limit
+                ),
+                posterDisplayType: displayType,
+                pageSize: limit
+            )
+        }
+
+        let movieSources = sources(movieViews, type: .movie)
+        let tvSources = sources(tvViews, type: .episode)
+
+        guard split else {
+            let allSources = movieSources + tvSources
+            guard !allSources.isEmpty else { return [] }
+            return [group(id: "custom-recently-added", title: L10n.recentlyAdded.localizedCapitalized, sources: allSources)]
+        }
+
+        var groups: [PosterGroup<CombinedLatestLibrary>] = []
+        if Defaults[.Customization.Home.splitRecentlyAddedMoviesByLibrary] {
+            for view in movieViews {
+                guard let id = view.id else { continue }
+                groups.append(group(
+                    id: "recently-added-movies-\(id)",
+                    title: L10n.recentlyAddedInLibrary(view.displayTitle),
+                    sources: sources([view], type: .movie)
+                ))
+            }
+        } else if !movieSources.isEmpty {
+            groups.append(group(id: "recently-added-movies", title: L10n.recentlyAddedMovies, sources: movieSources))
+        }
+
+        let tvDisplayType: PosterDisplayType = grouping == .episode ? .landscape : .portrait
+        if Defaults[.Customization.Home.splitRecentlyAddedTVByLibrary] {
+            for view in tvViews {
+                guard let id = view.id else { continue }
+                groups.append(group(
+                    id: "recently-added-tv-\(id)",
+                    title: L10n.recentlyAddedInLibrary(view.displayTitle),
+                    sources: sources([view], type: .episode),
+                    displayType: tvDisplayType
+                ))
+            }
+        } else if !tvSources.isEmpty {
+            let title: String
+            switch grouping {
+            case .episode: title = L10n.recentlyAddedEpisodes
+            case .season: title = L10n.recentlyAddedSeasons
+            case .series: title = L10n.recentlyAddedTVShows
+            }
+            groups.append(group(id: "recently-added-tv", title: title, sources: tvSources, displayType: tvDisplayType))
+        }
+
+        return groups
+    }
+    #endif
 }

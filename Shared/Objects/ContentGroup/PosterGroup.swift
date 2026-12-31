@@ -38,7 +38,8 @@ struct PosterGroup<Library: PagingLibrary>: ContentGroup where Library.Element: 
         title: any Displayable? = nil,
         posterDisplayType: PosterDisplayType = .portrait,
         posterSize: PosterDisplayType.Size = .small,
-        environment: Environment = .default
+        environment: Environment = .default,
+        pageSize: Int = 20
     ) {
         self.displayText = title?.displayText ?? library.parent.displayText
         self.environment = environment
@@ -46,7 +47,7 @@ struct PosterGroup<Library: PagingLibrary>: ContentGroup where Library.Element: 
         self.library = library
         self.posterDisplayType = posterDisplayType
         self.posterSize = posterSize
-        self.viewModel = .init(library: library, pageSize: 20)
+        self.viewModel = .init(library: library, pageSize: pageSize)
     }
 
     @ContentBuilder
