@@ -24,6 +24,9 @@ extension CustomizeSettingsView {
         private var resumeNextUp
 
         #if os(iOS)
+        @Router
+        private var router
+
         @Default(.Customization.Home.customizeRecentlyAdded)
         private var customizeRecentlyAdded
         @Default(.Customization.Home.splitRecentlyAddedByMediaType)
@@ -99,9 +102,16 @@ extension CustomizeSettingsView {
                     Toggle(L10n.recentlyAddedTVFirst, isOn: $recentlyAddedTVFirst)
                         .disabled(!splitRecentlyAddedByMediaType)
 
-                    Picker(L10n.recentlyAddedTVGrouping, selection: $recentlyAddedGrouping) {
-                        ForEach(RecentlyAddedGrouping.allCases, id: \.self) { grouping in
-                            Text(grouping.title).tag(grouping)
+                    ChevronButton {
+                        router.route(to: .recentlyAddedGroupingSettings)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(L10n.recentlyAddedTVGrouping)
+
+                            Text(recentlyAddedGrouping.title)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
                         }
                     }
 
@@ -119,4 +129,40 @@ extension CustomizeSettingsView {
             #endif
         }
     }
+
+    #if os(iOS)
+    struct RecentlyAddedGroupingSettings: View {
+
+        @Default(.Customization.Home.recentlyAddedGrouping)
+        private var recentlyAddedGrouping
+
+        @ContentBuilder
+        var body: some View {
+            Form {
+                Section {
+                    ForEach(RecentlyAddedGrouping.allCases, id: \.self) { grouping in
+                        Button {
+                            recentlyAddedGrouping = grouping
+                        } label: {
+                            HStack {
+                                Text(grouping.title)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                                if recentlyAddedGrouping == grouping {
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(Color.accentColor)
+                                        .accessibilityHidden(true)
+                                }
+                            }
+                        }
+                        .foregroundStyle(.primary)
+                        .accessibilityAddTraits(recentlyAddedGrouping == grouping ? .isSelected : [])
+                    }
+                }
+            }
+            .navigationTitle(L10n.recentlyAddedTVGrouping)
+            .toolbarTitleDisplayMode(.inline)
+        }
+    }
+    #endif
 }

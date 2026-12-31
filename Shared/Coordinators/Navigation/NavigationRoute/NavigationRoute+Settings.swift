@@ -201,6 +201,14 @@ extension NavigationRoute {
         }
     }
 
+    #if os(iOS)
+    static var recentlyAddedGroupingSettings: NavigationRoute {
+        NavigationRoute(id: "recentlyAddedGroupingSettings") {
+            CustomizeSettingsView.RecentlyAddedGroupingSettings()
+        }
+    }
+    #endif
+
     static var savedFilters: NavigationRoute {
         NavigationRoute(id: "savedFilters") {
             SavedFiltersView()
