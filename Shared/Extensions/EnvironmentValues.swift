@@ -32,6 +32,10 @@ extension EnvironmentValues {
     @Entry
     var posterDisplayType: PosterDisplayType = .portrait
 
+    /// Mixed poster collections must reserve the same label height for every card.
+    @Entry
+    var reservesEpisodeSeriesNameRow: Bool = true
+
     @Entry
     var theme: AppTheme.Value = .init()
 }

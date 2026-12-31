@@ -15,6 +15,8 @@ struct BaseItemDtoPosterLabel: View {
     private var posterConfiguration
     @Environment(\.posterDisplayType)
     private var posterDisplayType
+    @Environment(\.reservesEpisodeSeriesNameRow)
+    private var reservesEpisodeSeriesNameRow
 
     @SharedBaseItem
     var item: BaseItemDto
@@ -27,6 +29,18 @@ struct BaseItemDtoPosterLabel: View {
         default:
             true
         }
+    }
+
+    private var reservesThirdLabelLine: Bool {
+        #if os(iOS)
+        // Reserve the same height for series, season and episode cards in
+        // mixed collections, even when an individual card has no third label.
+        posterConfiguration.showEpisodeSeriesName &&
+            posterConfiguration.isTitlePresented &&
+            reservesEpisodeSeriesNameRow
+        #else
+        false
+        #endif
     }
 
     private var episodeSeriesName: String? {
@@ -123,7 +137,7 @@ struct BaseItemDtoPosterLabel: View {
     var body: some View {
         AlternateLayoutView(alignment: .topLeading) {
             VStack(spacing: 2) {
-                if episodeSeriesName != nil {
+                if reservesThirdLabelLine {
                     Text(String.space)
                 }
                 Text(String.space)
