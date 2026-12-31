@@ -73,7 +73,7 @@ struct PosterHStack<
                 action(item, namespace)
             }
             #if os(iOS)
-            .environment(\.reservesSeriesNameRow, reserveSeriesNameRow)
+            .environment(\.reservesSeriesNameRow, .some(reserveSeriesNameRow))
             #endif
         }
         .clipsToBounds(false)

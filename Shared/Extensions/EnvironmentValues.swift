@@ -32,9 +32,10 @@ extension EnvironmentValues {
     @Entry
     var posterDisplayType: PosterDisplayType = .portrait
 
-    /// Mixed poster collections must reserve the same label height for every card.
+    /// Whether a poster row contains seasons or episodes. Nil means the
+    /// surrounding view does not provide row-level information.
     @Entry
-    var reservesSeriesNameRow: Bool = true
+    var reservesSeriesNameRow: Bool? = nil
 
     @Entry
     var theme: AppTheme.Value = .init()

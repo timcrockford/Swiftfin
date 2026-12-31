@@ -37,7 +37,7 @@ struct BaseItemDtoPosterLabel: View {
         // mixed collections, even when an individual card has no third label.
         posterConfiguration.showEpisodeSeriesName &&
             posterConfiguration.isTitlePresented &&
-            reservesSeriesNameRow
+            (reservesSeriesNameRow ?? true)
         #else
         false
         #endif
@@ -59,8 +59,11 @@ struct BaseItemDtoPosterLabel: View {
         return name
     }
 
-    private var emphasizesSeriesTitle: Bool {
-        showSeriesName && item.type == .series
+    private var emphasizesPrimaryTitle: Bool {
+        // In a row containing seasons or episodes, every primary title has
+        // the same weight. A season or episode with a parent title already
+        // emphasizes its series name, so its own title stays regular.
+        showSeriesName && reservesSeriesNameRow == true && parentSeriesName == nil
     }
 
     private var episodeLocator: EpisodeLocator? {
@@ -165,7 +168,7 @@ struct BaseItemDtoPosterLabel: View {
                     if isTitlePresented {
                         item.displayText
                             .font(.footnote)
-                            .fontWeight(emphasizesSeriesTitle ? .semibold : nil)
+                            .fontWeight(emphasizesPrimaryTitle ? .semibold : nil)
                             .multilineTextAlignment(.leading)
                             .lineLimit(hasSubtitle ? 1 : 2, reservesSpace: true)
                     }
