@@ -32,6 +32,8 @@ extension CustomizeSettingsView {
         private var splitRecentlyAddedTVByLibrary
         @Default(.Customization.Home.splitRecentlyAddedMoviesByLibrary)
         private var splitRecentlyAddedMoviesByLibrary
+        @Default(.Customization.Home.recentlyAddedTVFirst)
+        private var recentlyAddedTVFirst
         @Default(.Customization.Home.recentlyAddedGrouping)
         private var recentlyAddedGrouping
         @Default(.Customization.Home.recentlyAddedHideWatched)
@@ -93,6 +95,8 @@ extension CustomizeSettingsView {
                     Toggle(L10n.recentlyAddedSplitTV, isOn: $splitRecentlyAddedTVByLibrary)
                         .disabled(!splitRecentlyAddedByMediaType)
                     Toggle(L10n.recentlyAddedSplitMovies, isOn: $splitRecentlyAddedMoviesByLibrary)
+                        .disabled(!splitRecentlyAddedByMediaType)
+                    Toggle(L10n.recentlyAddedTVFirst, isOn: $recentlyAddedTVFirst)
                         .disabled(!splitRecentlyAddedByMediaType)
 
                     Picker(L10n.recentlyAddedTVGrouping, selection: $recentlyAddedGrouping) {

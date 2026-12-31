@@ -29,6 +29,19 @@ struct BaseItemDtoPosterLabel: View {
         }
     }
 
+    private var episodeSeriesName: String? {
+        #if os(iOS)
+        guard posterConfiguration.showEpisodeSeriesName,
+              isTitlePresented,
+              item.type == .episode,
+              let name = item.seriesName,
+              !name.isEmpty else { return nil }
+        return name
+        #else
+        return nil
+        #endif
+    }
+
     private var episodeLocator: EpisodeLocator? {
         guard item.type == .episode else { return nil }
 
@@ -110,6 +123,9 @@ struct BaseItemDtoPosterLabel: View {
     var body: some View {
         AlternateLayoutView(alignment: .topLeading) {
             VStack(spacing: 2) {
+                if episodeSeriesName != nil {
+                    Text(String.space)
+                }
                 Text(String.space)
                 Text(String.space)
             }
@@ -118,6 +134,13 @@ struct BaseItemDtoPosterLabel: View {
         } content: {
             if isTitlePresented || hasSubtitle {
                 VStack(alignment: .leading, spacing: 2) {
+                    if let episodeSeriesName {
+                        Text(episodeSeriesName)
+                            .font(.footnote)
+                            .fontWeight(.semibold)
+                            .lineLimit(1)
+                    }
+
                     if isTitlePresented {
                         item.displayText
                             .font(.footnote)

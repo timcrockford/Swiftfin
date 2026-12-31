@@ -164,6 +164,10 @@ extension CustomizeSettingsView {
                 }
 
                 Section {
+                    #if os(iOS)
+                    Toggle(L10n.showEpisodeSeriesName, isOn: $posterConfiguration.showEpisodeSeriesName)
+                        .disabled(!posterConfiguration.isTitlePresented)
+                    #endif
                     Toggle(L10n.useSeriesThumb, isOn: $posterConfiguration.useSeriesLandscapeBackdrop)
                 } header: {
                     Text(L10n.episode)

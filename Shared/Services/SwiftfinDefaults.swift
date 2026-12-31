@@ -233,6 +233,10 @@ extension Defaults.Keys {
                 UserKey("homeSplitRecentlyAddedMoviesByLibrary", default: false)
             }
 
+            static var recentlyAddedTVFirst: Key<Bool> {
+                UserKey("homeRecentlyAddedTVFirst", default: false)
+            }
+
             static var recentlyAddedGrouping: Key<RecentlyAddedGrouping> {
                 UserKey("homeRecentlyAddedGrouping", default: .episode)
             }

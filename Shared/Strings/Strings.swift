@@ -1558,6 +1558,8 @@ internal enum L10n {
   internal static let recentlyAddedSplitMovies = L10n.tr("Localizable", "recentlyAddedSplitMovies", fallback: "Split movies by library")
   /// Split TV shows by library
   internal static let recentlyAddedSplitTV = L10n.tr("Localizable", "recentlyAddedSplitTV", fallback: "Split TV shows by library")
+  /// Show TV shows first
+  internal static let recentlyAddedTVFirst = L10n.tr("Localizable", "recentlyAddedTVFirst", fallback: "Show TV shows first")
   /// TV content grouping
   internal static let recentlyAddedTVGrouping = L10n.tr("Localizable", "recentlyAddedTVGrouping", fallback: "TV content grouping")
   /// Recently Added TV Shows
@@ -1794,6 +1796,8 @@ internal enum L10n {
   internal static let settings = L10n.tr("Localizable", "settings", fallback: "Settings")
   /// Short
   internal static let short = L10n.tr("Localizable", "short", fallback: "Short")
+  /// Show series name on episodes
+  internal static let showEpisodeSeriesName = L10n.tr("Localizable", "showEpisodeSeriesName", fallback: "Show series name on episodes")
   /// Show favorited
   internal static let showFavorited = L10n.tr("Localizable", "showFavorited", fallback: "Show favorited")
   /// Show missing episodes

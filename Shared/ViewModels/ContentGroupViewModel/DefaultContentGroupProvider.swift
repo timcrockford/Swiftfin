@@ -39,6 +39,7 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
                 .Customization.Home.splitRecentlyAddedTVByLibrary,
                 .Customization.Home.splitRecentlyAddedMoviesByLibrary,
                 .Customization.Home.recentlyAddedGrouping,
+                .Customization.Home.recentlyAddedTVFirst,
                 .Customization.Home.recentlyAddedHideWatched,
                 .Customization.Home.recentlyAddedItemLimit,
                 .Customization.Home.recentlyAddedShowLatestLibraries,
@@ -208,25 +209,26 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
             return [group(id: "custom-recently-added", title: L10n.recentlyAdded.localizedCapitalized, sources: allSources)]
         }
 
-        var groups: [PosterGroup<CombinedLatestLibrary>] = []
+        var movieGroups: [PosterGroup<CombinedLatestLibrary>] = []
         if Defaults[.Customization.Home.splitRecentlyAddedMoviesByLibrary] {
             for view in movieViews {
                 guard let id = view.id else { continue }
-                groups.append(group(
+                movieGroups.append(group(
                     id: "recently-added-movies-\(id)",
                     title: L10n.recentlyAddedInLibrary(view.displayTitle),
                     sources: sources([view], type: .movie)
                 ))
             }
         } else if !movieSources.isEmpty {
-            groups.append(group(id: "recently-added-movies", title: L10n.recentlyAddedMovies, sources: movieSources))
+            movieGroups.append(group(id: "recently-added-movies", title: L10n.recentlyAddedMovies, sources: movieSources))
         }
 
+        var tvGroups: [PosterGroup<CombinedLatestLibrary>] = []
         let tvDisplayType: PosterDisplayType = grouping == .episode ? .landscape : .portrait
         if Defaults[.Customization.Home.splitRecentlyAddedTVByLibrary] {
             for view in tvViews {
                 guard let id = view.id else { continue }
-                groups.append(group(
+                tvGroups.append(group(
                     id: "recently-added-tv-\(id)",
                     title: L10n.recentlyAddedInLibrary(view.displayTitle),
                     sources: sources([view], type: .episode),
@@ -240,10 +242,12 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
             case .season: title = L10n.recentlyAddedSeasons
             case .series: title = L10n.recentlyAddedTVShows
             }
-            groups.append(group(id: "recently-added-tv", title: title, sources: tvSources, displayType: tvDisplayType))
+            tvGroups.append(group(id: "recently-added-tv", title: title, sources: tvSources, displayType: tvDisplayType))
         }
 
-        return groups
+        return Defaults[.Customization.Home.recentlyAddedTVFirst]
+            ? tvGroups + movieGroups
+            : movieGroups + tvGroups
     }
     #endif
 }
