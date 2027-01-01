@@ -68,6 +68,7 @@ protocol PagingLibrary<Element> {
 
     var environment: Environment? { get }
     var hasNextPage: Bool { get }
+    var preservesLoadedPagesOnBackgroundRefresh: Bool { get }
     var parent: Parent { get }
 
     /// Allows a limited Home preview to supply a fresh, unrestricted library.
@@ -133,6 +134,10 @@ extension PagingLibrary {
 
     var hasNextPage: Bool {
         true
+    }
+
+    var preservesLoadedPagesOnBackgroundRefresh: Bool {
+        false
     }
 
     func makeLibraryBody(

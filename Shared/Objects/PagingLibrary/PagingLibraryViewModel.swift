@@ -323,6 +323,15 @@ class PagingLibraryViewModel<Library: PagingLibrary>: ViewModel, Identifiable {
         core.cancel(action: \.getNextPage)
         core.cancel(action: \._actuallyGetNextPage)
         generation += 1
+
+        // A filtered library can change server offsets when an item is marked
+        // watched. Rebuild the loaded range without truncating the visible grid
+        // to its first page, and keep existing content until the reload finishes.
+        if StateTask.isBackground, library.preservesLoadedPagesOnBackgroundRefresh, nextOffset > 0 {
+            try await reloadLoadedPages(through: nextOffset)
+            return
+        }
+
         hasNextPage = true
         nextOffset = 0
 
@@ -331,6 +340,41 @@ class PagingLibraryViewModel<Library: PagingLibrary>: ViewModel, Identifiable {
         }
 
         try await loadPage(replacing: true)
+    }
+
+    private func reloadLoadedPages(through previousOffset: Int) async throws {
+        let requestGeneration = generation
+        var offset = 0
+        var more = true
+        var refreshed = IdentifiedArrayOf<Element>([], uniquingIDsWith: { existing, _ in existing })
+
+        while more, offset < previousOffset {
+            try Task.checkCancellation()
+
+            let page = try pageState(offset: offset, pageSize: pageSize)
+            let response = try await library.retrievePage(environment: environment, pageState: page)
+            guard !Task.isCancelled, requestGeneration == generation, !isInvalidated else { return }
+            try page.userSession.items.validate()
+
+            let items = try IdentifiedArray(
+                materialize(response, pageState: page),
+                uniquingIDsWith: { existing, _ in existing }
+            )
+            refreshed.append(contentsOf: items.filter { refreshed[id: $0.id] == nil })
+
+            let progress = page.progress(returnedCount: response.count)
+            more = library.hasNextPage && progress.hasNextPage && progress.nextOffset > offset
+            offset = progress.nextOffset
+        }
+
+        guard !Task.isCancelled, requestGeneration == generation, !isInvalidated else { return }
+
+        // Membership can change again during the reload. The latest confirmed
+        // user data wins, and the store observer will schedule another pass.
+        refreshed.removeAll { !library.includes($0, environment: environment) }
+        nextOffset = offset
+        hasNextPage = more
+        elements = refreshed
     }
 
     @Function(\Action.Cases.getNextPage)

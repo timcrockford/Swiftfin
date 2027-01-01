@@ -104,6 +104,7 @@ struct CombinedLatestLibrary: BaseItemKindLibrary {
     private let browseCache = BrowseCache()
     private let title: String
     var hasNextPage: Bool { itemLimit == nil }
+    var preservesLoadedPagesOnBackgroundRefresh: Bool { itemLimit == nil }
     let libraryItemTypes: [BaseItemKind]
     let parent: TitledLibraryParent
     let sources: [Source]
