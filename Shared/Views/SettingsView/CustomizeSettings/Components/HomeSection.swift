@@ -44,6 +44,8 @@ extension CustomizeSettingsView {
         private var recentlyAddedHideWatched
         @Default(.Customization.Home.recentlyAddedItemLimit)
         private var recentlyAddedItemLimit
+        @Default(.Customization.Home.recentlyAddedInfiniteScroll)
+        private var recentlyAddedInfiniteScroll
         @Default(.Customization.Home.recentlyAddedShowLatestLibraries)
         private var recentlyAddedShowLatestLibraries
 
@@ -135,6 +137,8 @@ extension CustomizeSettingsView {
                             Text(String(count)).tag(count)
                         }
                     }
+
+                    Toggle(L10n.recentlyAddedInfiniteScroll, isOn: $recentlyAddedInfiniteScroll)
 
                     Toggle(L10n.recentlyAddedShowLatestLibraries, isOn: $recentlyAddedShowLatestLibraries)
                 }

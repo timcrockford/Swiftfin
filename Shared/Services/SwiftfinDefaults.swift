@@ -244,6 +244,10 @@ extension Defaults.Keys {
                 UserKey("homeRecentlyAddedHideWatched", default: false)
             }
 
+            static var recentlyAddedInfiniteScroll: Key<Bool> {
+                UserKey("homeRecentlyAddedInfiniteScroll", default: true)
+            }
+
             static var recentlyAddedItemLimit: Key<Int> {
                 UserKey("homeRecentlyAddedItemLimit", default: 20)
             }
