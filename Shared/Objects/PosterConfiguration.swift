@@ -14,6 +14,7 @@ struct PosterConfiguration: Hashable, Storable, WithDefaultValue {
     var useSeriesLandscapeBackdrop: Bool = true
     var subtitleField: PosterSubtitleField = .none
     var isTitlePresented: Bool = true
+    var showEpisodeSeriesName: Bool = false
 
     static let `default` = PosterConfiguration()
 }

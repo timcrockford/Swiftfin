@@ -7,6 +7,7 @@
 //
 
 import CollectionHStack
+import JellyfinAPI
 import SwiftUI
 
 struct PosterHStack<
@@ -37,8 +38,25 @@ struct PosterHStack<
         #endif
     }
 
+    /// Use a single label height for all cards in a row. Avoid extra space in
+    /// rows without episodes or seasons.
+    @MainActor
+    private func needsParentSeriesName(_ poster: any Poster) -> Bool {
+        if let entry = poster as? ItemEntry {
+            return entry.value?.type == .episode || entry.value?.type == .season
+        }
+        if let item = poster as? BaseItemDto {
+            return item.type == .episode || item.type == .season
+        }
+        if let erased = poster as? AnyPoster {
+            return needsParentSeriesName(erased._poster)
+        }
+        return false
+    }
+
     @ContentBuilder
     var body: some View {
+        let reserveSeriesNameRow = elements.contains { needsParentSeriesName($0) }
         CollectionHStack(
             uniqueElements: elements,
             layout: layout
@@ -50,6 +68,7 @@ struct PosterHStack<
             ) { namespace in
                 action(item, namespace)
             }
+            .environment(\.reservesSeriesNameRow, .some(reserveSeriesNameRow))
         }
         .clipsToBounds(false)
         .insets(horizontal: viewLayout.edgePadding)

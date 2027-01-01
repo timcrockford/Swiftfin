@@ -164,9 +164,11 @@ extension CustomizeSettingsView {
                 }
 
                 Section {
+                    Toggle(L10n.showEpisodeSeriesName, isOn: $posterConfiguration.showEpisodeSeriesName)
+                        .disabled(!posterConfiguration.isTitlePresented)
                     Toggle(L10n.useSeriesThumb, isOn: $posterConfiguration.useSeriesLandscapeBackdrop)
                 } header: {
-                    Text(L10n.episode)
+                    Text(L10n.tvShowsCapitalized)
                 }
             } image: {
                 HStack(alignment: .bottom, spacing: 24) {

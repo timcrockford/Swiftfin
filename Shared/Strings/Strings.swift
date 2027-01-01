@@ -1760,6 +1760,8 @@ internal enum L10n {
   internal static let settings = L10n.tr("Localizable", "settings", fallback: "Settings")
   /// Short
   internal static let short = L10n.tr("Localizable", "short", fallback: "Short")
+  /// Show series name on seasons and episodes
+  internal static let showEpisodeSeriesName = L10n.tr("Localizable", "showEpisodeSeriesName", fallback: "Show series name on seasons and episodes")
   /// Show favorited
   internal static let showFavorited = L10n.tr("Localizable", "showFavorited", fallback: "Show favorited")
   /// Show missing episodes

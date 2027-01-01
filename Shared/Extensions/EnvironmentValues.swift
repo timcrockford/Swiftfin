@@ -32,6 +32,11 @@ extension EnvironmentValues {
     @Entry
     var posterDisplayType: PosterDisplayType = .portrait
 
+    /// Whether a poster row contains seasons or episodes. Nil means the
+    /// surrounding view does not provide row-level information.
+    @Entry
+    var reservesSeriesNameRow: Bool? = nil
+
     @Entry
     var theme: AppTheme.Value = .init()
 }

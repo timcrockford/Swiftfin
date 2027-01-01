@@ -15,6 +15,8 @@ struct BaseItemDtoPosterLabel: View {
     private var posterConfiguration
     @Environment(\.posterDisplayType)
     private var posterDisplayType
+    @Environment(\.reservesSeriesNameRow)
+    private var reservesSeriesNameRow
 
     @SharedBaseItem
     var item: BaseItemDto
@@ -27,6 +29,33 @@ struct BaseItemDtoPosterLabel: View {
         default:
             true
         }
+    }
+
+    private var reservesThirdLabelLine: Bool {
+        // Reserve the same height for series, season and episode cards in
+        // mixed collections, even when an individual card has no third label.
+        posterConfiguration.showEpisodeSeriesName &&
+            posterConfiguration.isTitlePresented &&
+            (reservesSeriesNameRow ?? true)
+    }
+
+    private var showSeriesName: Bool {
+        posterConfiguration.showEpisodeSeriesName && isTitlePresented
+    }
+
+    private var parentSeriesName: String? {
+        guard showSeriesName,
+              item.type == .episode || item.type == .season,
+              let name = item.seriesName,
+              !name.isEmpty else { return nil }
+        return name
+    }
+
+    private var emphasizesPrimaryTitle: Bool {
+        // In a row containing seasons or episodes, every primary title has
+        // the same weight. A season or episode with a parent title already
+        // emphasizes its series name, so its own title stays regular.
+        showSeriesName && reservesSeriesNameRow == true && parentSeriesName == nil
     }
 
     private var episodeLocator: EpisodeLocator? {
@@ -110,6 +139,9 @@ struct BaseItemDtoPosterLabel: View {
     var body: some View {
         AlternateLayoutView(alignment: .topLeading) {
             VStack(spacing: 2) {
+                if reservesThirdLabelLine {
+                    Text(String.space)
+                }
                 Text(String.space)
                 Text(String.space)
             }
@@ -118,9 +150,17 @@ struct BaseItemDtoPosterLabel: View {
         } content: {
             if isTitlePresented || hasSubtitle {
                 VStack(alignment: .leading, spacing: 2) {
+                    if let parentSeriesName {
+                        Text(parentSeriesName)
+                            .font(.footnote)
+                            .fontWeight(.semibold)
+                            .lineLimit(1)
+                    }
+
                     if isTitlePresented {
                         item.displayText
                             .font(.footnote)
+                            .fontWeight(emphasizesPrimaryTitle ? .semibold : nil)
                             .multilineTextAlignment(.leading)
                             .lineLimit(hasSubtitle ? 1 : 2, reservesSpace: true)
                     }
