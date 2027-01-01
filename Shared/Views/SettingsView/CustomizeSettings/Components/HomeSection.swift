@@ -29,22 +29,12 @@ extension CustomizeSettingsView {
         @ContentBuilder
         var body: some View {
             Section(L10n.home) {
-                HStack(spacing: 12) {
-                    ChevronButton(L10n.recentlyAdded) {
-                        guard showRecentlyAdded else { return }
+                Toggle(L10n.recentlyAdded, isOn: $showRecentlyAdded)
+
+                if showRecentlyAdded {
+                    ChevronButton(L10n.recentlyAddedCustomize) {
                         router.route(to: .recentlyAddedSettings)
                     }
-                    #if os(iOS)
-                    // Avoid Form's automatic row-wide button action when a
-                    // separate switch also occupies this row.
-                    .buttonStyle(.borderless)
-                    #endif
-                    .accessibilityLabel(Text(L10n.recentlyAddedCustomize))
-                    .disabled(!showRecentlyAdded)
-
-                    Toggle(L10n.recentlyAdded, isOn: $showRecentlyAdded)
-                        .labelsHidden()
-                        .fixedSize(horizontal: true, vertical: false)
                 }
 
                 Toggle(L10n.recentlyPlayed, isOn: $showRecentlyPlayed)
