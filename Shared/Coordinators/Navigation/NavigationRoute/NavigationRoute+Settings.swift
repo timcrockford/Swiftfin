@@ -207,6 +207,12 @@ extension NavigationRoute {
         }
     }
 
+    static var recentlyAddedSettings: NavigationRoute {
+        NavigationRoute(id: "recentlyAddedSettings") {
+            CustomizeSettingsView.RecentlyAddedSettings()
+        }
+    }
+
     static var recentlyAddedGroupingSettings: NavigationRoute {
         NavigationRoute(id: "recentlyAddedGroupingSettings") {
             CustomizeSettingsView.RecentlyAddedGroupingSettings()
