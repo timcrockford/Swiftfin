@@ -26,29 +26,16 @@ extension CustomizeSettingsView {
         @Router
         private var router
 
-        @Default(.Customization.Home.customizeRecentlyAdded)
-        private var customizeRecentlyAdded
-        @Default(.Customization.Home.splitRecentlyAddedByMediaType)
-        private var splitRecentlyAddedByMediaType
-        @Default(.Customization.Home.splitRecentlyAddedTVByLibrary)
-        private var splitRecentlyAddedTVByLibrary
-        @Default(.Customization.Home.splitRecentlyAddedMoviesByLibrary)
-        private var splitRecentlyAddedMoviesByLibrary
-        @Default(.Customization.Home.recentlyAddedTVFirst)
-        private var recentlyAddedTVFirst
-        @Default(.Customization.Home.recentlyAddedGrouping)
-        private var recentlyAddedGrouping
-        @Default(.Customization.Home.recentlyAddedHideWatched)
-        private var recentlyAddedHideWatched
-        @Default(.Customization.Home.recentlyAddedItemLimit)
-        private var recentlyAddedItemLimit
-        @Default(.Customization.Home.recentlyAddedShowLatestLibraries)
-        private var recentlyAddedShowLatestLibraries
-
         @ContentBuilder
         var body: some View {
             Section(L10n.home) {
                 Toggle(L10n.recentlyAdded, isOn: $showRecentlyAdded)
+
+                ChevronButton(L10n.recentlyAddedCustomize) {
+                    router.route(to: .recentlyAddedSettings)
+                }
+                .disabled(!showRecentlyAdded)
+
                 Toggle(L10n.recentlyPlayed, isOn: $showRecentlyPlayed)
                 Toggle(L10n.nextUpRewatch, isOn: $resumeNextUp)
 
@@ -86,8 +73,36 @@ extension CustomizeSettingsView {
                     }
                 }
             }
+        }
+    }
 
-            Section(L10n.recentlyAdded.localizedCapitalized) {
+    struct RecentlyAddedSettings: View {
+
+        @Default(.Customization.Home.customizeRecentlyAdded)
+        private var customizeRecentlyAdded
+        @Default(.Customization.Home.splitRecentlyAddedByMediaType)
+        private var splitRecentlyAddedByMediaType
+        @Default(.Customization.Home.splitRecentlyAddedTVByLibrary)
+        private var splitRecentlyAddedTVByLibrary
+        @Default(.Customization.Home.splitRecentlyAddedMoviesByLibrary)
+        private var splitRecentlyAddedMoviesByLibrary
+        @Default(.Customization.Home.recentlyAddedTVFirst)
+        private var recentlyAddedTVFirst
+        @Default(.Customization.Home.recentlyAddedGrouping)
+        private var recentlyAddedGrouping
+        @Default(.Customization.Home.recentlyAddedHideWatched)
+        private var recentlyAddedHideWatched
+        @Default(.Customization.Home.recentlyAddedItemLimit)
+        private var recentlyAddedItemLimit
+        @Default(.Customization.Home.recentlyAddedShowLatestLibraries)
+        private var recentlyAddedShowLatestLibraries
+
+        @Router
+        private var router
+
+        @ContentBuilder
+        private var options: some View {
+            Section {
                 Toggle(L10n.recentlyAddedCustomize, isOn: $customizeRecentlyAdded)
 
                 if customizeRecentlyAdded {
@@ -123,6 +138,21 @@ extension CustomizeSettingsView {
                     Toggle(L10n.recentlyAddedShowLatestLibraries, isOn: $recentlyAddedShowLatestLibraries)
                 }
             }
+        }
+
+        @ContentBuilder
+        var body: some View {
+            #if os(tvOS)
+            Form(L10n.recentlyAddedCustomize, systemImage: "clock") {
+                options
+            }
+            #else
+            Form {
+                options
+            }
+            .navigationTitle(L10n.recentlyAddedCustomize)
+            .toolbarTitleDisplayMode(.inline)
+            #endif
         }
     }
 
