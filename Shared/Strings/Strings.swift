@@ -1528,6 +1528,42 @@ internal enum L10n {
   internal static let recap = L10n.tr("Localizable", "recap", fallback: "Recap")
   /// Recently added
   internal static let recentlyAdded = L10n.tr("Localizable", "recentlyAdded", fallback: "Recently added")
+  /// Customize Recently Added
+  internal static let recentlyAddedCustomize = L10n.tr("Localizable", "recentlyAddedCustomize", fallback: "Customize Recently Added")
+  /// Recently Added Episodes
+  internal static let recentlyAddedEpisodes = L10n.tr("Localizable", "recentlyAddedEpisodes", fallback: "Recently Added Episodes")
+  /// Group by season
+  internal static let recentlyAddedGroupBySeason = L10n.tr("Localizable", "recentlyAddedGroupBySeason", fallback: "Group by season")
+  /// Group by show
+  internal static let recentlyAddedGroupByShow = L10n.tr("Localizable", "recentlyAddedGroupByShow", fallback: "Group by show")
+  /// Hide watched content
+  internal static let recentlyAddedHideWatched = L10n.tr("Localizable", "recentlyAddedHideWatched", fallback: "Hide watched content")
+  /// Recently Added — %@
+  internal static func recentlyAddedInLibrary(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "recentlyAddedInLibrary", String(describing: p1), fallback: "Recently Added — %@")
+  }
+  /// Individual episodes
+  internal static let recentlyAddedIndividualEpisodes = L10n.tr("Localizable", "recentlyAddedIndividualEpisodes", fallback: "Individual episodes")
+  /// Items per section
+  internal static let recentlyAddedItemLimit = L10n.tr("Localizable", "recentlyAddedItemLimit", fallback: "Items per section")
+  /// Recently Added Movies
+  internal static let recentlyAddedMovies = L10n.tr("Localizable", "recentlyAddedMovies", fallback: "Recently Added Movies")
+  /// Recently Added Seasons
+  internal static let recentlyAddedSeasons = L10n.tr("Localizable", "recentlyAddedSeasons", fallback: "Recently Added Seasons")
+  /// Show existing Latest in Library sections
+  internal static let recentlyAddedShowLatestLibraries = L10n.tr("Localizable", "recentlyAddedShowLatestLibraries", fallback: "Show existing Latest in Library sections")
+  /// Split by media type
+  internal static let recentlyAddedSplitMediaType = L10n.tr("Localizable", "recentlyAddedSplitMediaType", fallback: "Split by media type")
+  /// Split movies by library
+  internal static let recentlyAddedSplitMovies = L10n.tr("Localizable", "recentlyAddedSplitMovies", fallback: "Split movies by library")
+  /// Split TV shows by library
+  internal static let recentlyAddedSplitTV = L10n.tr("Localizable", "recentlyAddedSplitTV", fallback: "Split TV shows by library")
+  /// Show TV shows first
+  internal static let recentlyAddedTVFirst = L10n.tr("Localizable", "recentlyAddedTVFirst", fallback: "Show TV shows first")
+  /// TV content grouping
+  internal static let recentlyAddedTVGrouping = L10n.tr("Localizable", "recentlyAddedTVGrouping", fallback: "TV content grouping")
+  /// Recently Added TV Shows
+  internal static let recentlyAddedTVShows = L10n.tr("Localizable", "recentlyAddedTVShows", fallback: "Recently Added TV Shows")
   /// Recently played
   internal static let recentlyPlayed = L10n.tr("Localizable", "recentlyPlayed", fallback: "Recently played")
   /// Recommended

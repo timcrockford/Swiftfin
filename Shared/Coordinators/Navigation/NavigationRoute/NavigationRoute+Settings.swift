@@ -201,6 +201,12 @@ extension NavigationRoute {
         }
     }
 
+    static var recentlyAddedGroupingSettings: NavigationRoute {
+        NavigationRoute(id: "recentlyAddedGroupingSettings") {
+            CustomizeSettingsView.RecentlyAddedGroupingSettings()
+        }
+    }
+
     static var savedFilters: NavigationRoute {
         NavigationRoute(id: "savedFilters") {
             SavedFiltersView()

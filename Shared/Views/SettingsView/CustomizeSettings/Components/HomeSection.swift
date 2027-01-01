@@ -23,6 +23,28 @@ extension CustomizeSettingsView {
         @Default(.Customization.Home.resumeNextUp)
         private var resumeNextUp
 
+        @Router
+        private var router
+
+        @Default(.Customization.Home.customizeRecentlyAdded)
+        private var customizeRecentlyAdded
+        @Default(.Customization.Home.splitRecentlyAddedByMediaType)
+        private var splitRecentlyAddedByMediaType
+        @Default(.Customization.Home.splitRecentlyAddedTVByLibrary)
+        private var splitRecentlyAddedTVByLibrary
+        @Default(.Customization.Home.splitRecentlyAddedMoviesByLibrary)
+        private var splitRecentlyAddedMoviesByLibrary
+        @Default(.Customization.Home.recentlyAddedTVFirst)
+        private var recentlyAddedTVFirst
+        @Default(.Customization.Home.recentlyAddedGrouping)
+        private var recentlyAddedGrouping
+        @Default(.Customization.Home.recentlyAddedHideWatched)
+        private var recentlyAddedHideWatched
+        @Default(.Customization.Home.recentlyAddedItemLimit)
+        private var recentlyAddedItemLimit
+        @Default(.Customization.Home.recentlyAddedShowLatestLibraries)
+        private var recentlyAddedShowLatestLibraries
+
         @ContentBuilder
         var body: some View {
             Section(L10n.home) {
@@ -64,6 +86,88 @@ extension CustomizeSettingsView {
                     }
                 }
             }
+
+            Section(L10n.recentlyAdded.localizedCapitalized) {
+                Toggle(L10n.recentlyAddedCustomize, isOn: $customizeRecentlyAdded)
+
+                if customizeRecentlyAdded {
+                    Toggle(L10n.recentlyAddedSplitMediaType, isOn: $splitRecentlyAddedByMediaType)
+                    Toggle(L10n.recentlyAddedSplitTV, isOn: $splitRecentlyAddedTVByLibrary)
+                        .disabled(!splitRecentlyAddedByMediaType)
+                    Toggle(L10n.recentlyAddedSplitMovies, isOn: $splitRecentlyAddedMoviesByLibrary)
+                        .disabled(!splitRecentlyAddedByMediaType)
+                    Toggle(L10n.recentlyAddedTVFirst, isOn: $recentlyAddedTVFirst)
+                        .disabled(!splitRecentlyAddedByMediaType)
+
+                    ChevronButton {
+                        router.route(to: .recentlyAddedGroupingSettings)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(L10n.recentlyAddedTVGrouping)
+
+                            Text(recentlyAddedGrouping.title)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                    }
+
+                    Toggle(L10n.recentlyAddedHideWatched, isOn: $recentlyAddedHideWatched)
+
+                    Picker(L10n.recentlyAddedItemLimit, selection: $recentlyAddedItemLimit) {
+                        ForEach([10, 20, 30, 50], id: \.self) { count in
+                            Text(String(count)).tag(count)
+                        }
+                    }
+
+                    Toggle(L10n.recentlyAddedShowLatestLibraries, isOn: $recentlyAddedShowLatestLibraries)
+                }
+            }
+        }
+    }
+
+    struct RecentlyAddedGroupingSettings: View {
+
+        @Default(.Customization.Home.recentlyAddedGrouping)
+        private var recentlyAddedGrouping
+
+        @ContentBuilder
+        private var choices: some View {
+            Section {
+                ForEach(RecentlyAddedGrouping.allCases, id: \.self) { grouping in
+                    Button {
+                        recentlyAddedGrouping = grouping
+                    } label: {
+                        HStack {
+                            Text(grouping.title)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                            if recentlyAddedGrouping == grouping {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(Color.accentColor)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                    }
+                    .foregroundStyle(.primary)
+                    .accessibilityAddTraits(recentlyAddedGrouping == grouping ? .isSelected : [])
+                }
+            }
+        }
+
+        @ContentBuilder
+        var body: some View {
+            #if os(tvOS)
+            Form(L10n.recentlyAddedTVGrouping, systemImage: "tv") {
+                choices
+            }
+            #else
+            Form {
+                choices
+            }
+            .navigationTitle(L10n.recentlyAddedTVGrouping)
+            .toolbarTitleDisplayMode(.inline)
+            #endif
         }
     }
 }
