@@ -201,6 +201,12 @@ extension NavigationRoute {
         }
     }
 
+    static var nextUpStartingPointSettings: NavigationRoute {
+        NavigationRoute(id: "nextUpStartingPointSettings") {
+            CustomizeSettingsView.NextUpStartingPointSettings()
+        }
+    }
+
     static var savedFilters: NavigationRoute {
         NavigationRoute(id: "savedFilters") {
             SavedFiltersView()

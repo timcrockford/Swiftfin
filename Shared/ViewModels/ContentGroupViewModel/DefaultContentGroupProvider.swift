@@ -25,9 +25,22 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
     }
 
     var refreshRequests: AnyPublisher<ContentGroupRefreshRequest, Never> {
-        userSession?.userLibraryChanges
+        let libraryChanges: AnyPublisher<ContentGroupRefreshRequest, Never> = userSession?.userLibraryChanges
             .map { ContentGroupRefreshRequest() }
             .eraseToAnyPublisher() ?? Combine.Empty().eraseToAnyPublisher()
+
+        let settingChanges = Defaults.publisher(
+            keys: [
+                .Customization.Home.nextUpStartingPoint,
+                .Customization.Home.resumeNextUp,
+                .Customization.Home.maxNextUp,
+            ],
+            options: []
+        )
+        .map { ContentGroupRefreshRequest() }
+        .receive(on: RunLoop.main)
+
+        return libraryChanges.merge(with: settingChanges).eraseToAnyPublisher()
     }
 
     func makeGroups(environment: Empty) async throws -> [any ContentGroup] {
