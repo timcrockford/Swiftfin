@@ -6,6 +6,7 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+import Defaults
 import Foundation
 import JellyfinAPI
 
@@ -133,8 +134,12 @@ struct CombinedLatestLibrary: BaseItemKindLibrary {
     }
 
     func expandedLibrary() -> Self {
+        // Read the current preference on navigation; changing it does not
+        // require rebuilding the Home preview or refreshing other sections.
+        guard Defaults[.Customization.Home.recentlyAddedInfiniteScroll] else { return self }
+
         // A fresh cursor per navigation, independent of the Home preview.
-        Self(
+        return Self(
             title: title,
             id: parent.pagingLibraryID,
             sources: sources,

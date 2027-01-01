@@ -2185,6 +2185,8 @@
 "recentlyAddedInLibrary" = "Recently Added — %@";
 /// Individual episodes
 "recentlyAddedIndividualEpisodes" = "Individual episodes";
+/// Infinite scroll in expanded sections
+"recentlyAddedInfiniteScroll" = "Infinite scroll in expanded sections";
 /// Items per section
 "recentlyAddedItemLimit" = "Items per section";
 "recentlyAddedMovies" = "Recently Added Movies";

@@ -1544,6 +1544,8 @@ internal enum L10n {
   }
   /// Individual episodes
   internal static let recentlyAddedIndividualEpisodes = L10n.tr("Localizable", "recentlyAddedIndividualEpisodes", fallback: "Individual episodes")
+  /// Infinite scroll in expanded sections
+  internal static let recentlyAddedInfiniteScroll = L10n.tr("Localizable", "recentlyAddedInfiniteScroll", fallback: "Infinite scroll in expanded sections")
   /// Items per section
   internal static let recentlyAddedItemLimit = L10n.tr("Localizable", "recentlyAddedItemLimit", fallback: "Items per section")
   /// Recently Added Movies
