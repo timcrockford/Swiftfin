@@ -69,7 +69,7 @@ where Library.Element: LibraryElement, Library.Element: Poster {
     let viewModel: PagingLibraryViewModel<Library>
 
     private func routeToLibrary() {
-        router.route(to: .library(library: viewModel.library, title: group.displayText))
+        router.route(to: .library(library: viewModel.library.expandedLibrary(), title: group.displayText))
     }
 
     @ContentBuilder

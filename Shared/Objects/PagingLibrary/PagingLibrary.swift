@@ -70,6 +70,9 @@ protocol PagingLibrary<Element> {
     var hasNextPage: Bool { get }
     var parent: Parent { get }
 
+    /// Allows a limited Home preview to supply a fresh, unrestricted library.
+    func expandedLibrary() -> Self
+
     func retrievePage(
         environment: Environment,
         pageState: LibraryPageState
@@ -111,6 +114,10 @@ extension PagingLibrary where Element: LibraryElement {
 }
 
 extension PagingLibrary {
+
+    func expandedLibrary() -> Self {
+        self
+    }
 
     func includes(_ element: Element, environment: Environment) -> Bool {
         true
